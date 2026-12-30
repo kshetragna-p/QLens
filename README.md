@@ -1,14 +1,20 @@
 # QLens
 
-A local tool for running queries against PostgreSQL and MongoDB, reading their execution plans, getting rule-based index recommendations, and measuring whether an index actually helps.
+**Database Performance & Query Optimization Platform**
+
+QLens is a local database engineering tool for executing queries, inspecting execution plans, identifying indexing opportunities, and measuring query performance across PostgreSQL and MongoDB.
 
 *Understand queries. Identify bottlenecks. Optimize performance.*
 
-QLens runs on one computer: a React page, an Express API, and both databases in Docker. Every number on the page comes from the databases themselves.
+QLens runs on one computer: a React page, an Express API, and both databases in Docker. Execution metrics are collected from real database operations; benchmark summaries are calculated from measured runs.
 
-## Problem
+**358 integration tests passed · PostgreSQL 17 / MongoDB 8 · Local-first architecture**
 
-A slow query is usually found by guessing: add an index, run the query again, and hope one run says something. This leaves three questions open:
+[Getting started](#installation-windows-powershell) · [Architecture](#architecture) · [Benchmark results](#benchmark-results) · [Testing](#testing) · [Documentation](#documentation)
+
+## Problem statement
+
+Optimizing a slow query requires more than comparing two execution times. QLens addresses three practical questions:
 
 - What did the database actually do, and which step was expensive?
 - Which index would avoid that work, and what would it cost?
@@ -19,16 +25,16 @@ QLens answers each one from evidence: the database's own execution plan, fixed r
 ## Features
 
 - **Read-only query workspace.** A Monaco editor runs one SQL `SELECT`, `WITH`, `EXPLAIN` or `SHOW`, or one MongoDB `find`, `countDocuments` or `aggregate`. Results are bounded by row count, size and time.
-- **Execution plans.** Plans from `EXPLAIN (ANALYZE, BUFFERS)` and from MongoDB `explain` with `executionStats` are drawn as interactive trees, with each step's own time, rows, buffers and 18 diagnostic signals.
+- **Execution plans.** Plans from `EXPLAIN (ANALYZE, BUFFERS)` and from MongoDB `explain` with `executionStats` are drawn as interactive trees, with available node timings, row counts, buffer statistics and 18 diagnostic signals.
 - **Index advisor.** 7 PostgreSQL and 4 MongoDB rules turn plan evidence into recommendations, each with its reason, trade-offs and the exact command. 16 kinds of note explain why no index would help.
-- **Safe index controls.** Create a recommended index, or drop one QLens created, in two steps: the server shows the generated command, then runs it after confirmation, as a separate user that can only manage `qlens_` indexes.
+- **Safe index controls.** Create a recommended index, or drop one QLens created, in two steps: the server shows the generated command, then runs it after confirmation, through a separate maintenance connection with validated operations restricted by the application to supported `qlens_` indexes.
 - **Benchmarks.** Warm-up runs, then up to 100 measured runs, in database time or round-trip time. Median, p95, standard deviation, a Mann-Whitney U test, plan differences, and a SHA-256 check that both versions returned the same rows. CSV and JSON export.
 - **Monitoring.** Connections, sizes, scans, cache hit ratio, transactions and `pg_stat_statements` for PostgreSQL; collection sizes, index usage and operation counters for MongoDB. Cumulative counters and instantaneous values are labelled apart, and rates are computed from successive samples.
 - **Query history and saved queries**, stored in PostgreSQL. Result rows are never stored.
 - **Demo Lab.** Six reproducible experiments (sequential versus index scan, join, sort, MongoDB collection scan, MongoDB compound index, growth with dataset size) and a five-minute interview mode.
 - **Deterministic datasets.** One seeded generator fills both databases with the same online shop: 10,000, 100,000 or 500,000 orders.
 
-## Technology
+## Technology stack
 
 | Layer | Choice |
 | --- | --- |
@@ -57,7 +63,7 @@ QLens answers each one from evidence: the database's own execution plan, fixed r
             (Docker containers, data in named volumes)
 ```
 
-One server process, divided into modules with one-way dependencies: a route maps a URL, a controller validates input with Zod, a service holds the logic, and an adapter is the only code that talks to a database. Each database is reached by three users with different rights, so no single mistake in QLens can change the demo data. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains each decision, and [docs/LEARNING_GUIDE.md](docs/LEARNING_GUIDE.md) follows a request from the page to the database and back.
+One server process, divided into modules with one-way dependencies: a route maps a URL, a controller validates input with Zod, a service holds the logic, and an adapter is the only code that talks to a database. Separate query, maintenance and metadata roles reduce the risk of unintended modifications to demo data. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains each decision, and [docs/LEARNING_GUIDE.md](docs/LEARNING_GUIDE.md) follows a request from the page to the database and back.
 
 ## Database design
 
@@ -71,7 +77,12 @@ Only the indexes behind primary keys and unique constraints exist. Indexes that 
 
 ## Installation (Windows PowerShell)
 
-You need **Node.js 22.13 or newer** and **Docker Desktop**, running. In VS Code, open the folder and use its terminal (PowerShell). Install the recommended extensions when VS Code offers them.
+You need **Node.js 22.13 or newer** and **Docker Desktop**, running. Clone the repository and open its folder in VS Code. Use the PowerShell terminal for the following commands.
+
+```powershell
+git clone https://github.com/kshetragna-p/QLens.git
+cd QLens
+```
 
 ```powershell
 npm ci           # installs the exact versions in package-lock.json
@@ -85,7 +96,7 @@ Open <http://127.0.0.1:5173>.
 
 If PowerShell refuses to run `npm` scripts, use `npm.cmd` in place of `npm`, or run `Set-ExecutionPolicy -Scope Process RemoteSigned` in that window.
 
-## Everyday commands
+## Common commands
 
 | Task | Command |
 | --- | --- |
@@ -99,7 +110,7 @@ If PowerShell refuses to run `npm` scripts, use `npm.cmd` in place of `npm`, or 
 | Inspect the dataset | `npm run db:inspect` |
 | Remove everything, data included | `npm run db:destroy` |
 
-## Usage
+## Application workflow
 
 The page opens in the **Query Workspace**. `Alt+1` to `Alt+9` and `Alt+0` open the ten sections, and `?` lists every shortcut. The selector in the header switches between PostgreSQL and MongoDB.
 
@@ -120,7 +131,7 @@ A typical session: open the workspace, run a query, press **Analyze** to see its
 
 ## Example queries
 
-One customer's orders. Without an index on `customer_id`, PostgreSQL reads the whole table:
+One customer's orders. Without a suitable index on `customer_id`, PostgreSQL may choose a sequential scan:
 
 ```sql
 SELECT id, status, total_cents, ordered_at
@@ -134,7 +145,7 @@ The same question in MongoDB, where the items are already inside each order:
 { "find": "orders", "filter": { "customerId": 42 }, "projection": { "items": 0, "payments": 0 } }
 ```
 
-A customer's latest orders, which needs a compound index to avoid both the scan and the sort:
+A customer's latest orders, for which a suitable compound index may avoid a collection scan and a blocking sort:
 
 ```json
 { "find": "orders", "filter": { "customerId": 1 }, "sort": { "orderedAt": -1 }, "limit": 10 }
@@ -142,7 +153,7 @@ A customer's latest orders, which needs a compound index to avoid both the scan 
 
 Write dates as `{ "$date": "2025-06-01T00:00:00Z" }`. The workspace's examples and the Demo Lab's scenario library hold 18 more.
 
-## Measured results
+## Benchmark results
 
 From the development environment (PostgreSQL 16.15, Linux, 2 CPU cores, warm cache), using the Demo Lab's benchmarks: 3 warm-up and 20 measured runs, median database time. Your numbers will differ; the page always shows your own.
 
@@ -154,9 +165,9 @@ From the development environment (PostgreSQL 16.15, Linux, 2 CPU cores, warm cac
 | One customer's orders | 100,000 orders | 4.9 ms | 0.067 ms |
 | One customer's orders | 500,000 orders | 35 ms | 0.13 ms |
 
-Each improvement was significant (Mann-Whitney U, p < 0.001). The MongoDB experiments have not yet been measured on a real MongoDB server.
+Each improvement was significant (Mann-Whitney U, p < 0.001). MongoDB benchmark integration tests subsequently passed against MongoDB 8.0.40. Detailed MongoDB timing measurements are not included in this table.
 
-## API
+## REST API
 
 | Endpoint | Purpose |
 | --- | --- |
@@ -187,28 +198,43 @@ A comparison refuses benchmarks that differ in database, kind of time, settings,
 ```powershell
 npm run typecheck
 npm run lint
-npm test                        # 605 unit and API tests, no database needed
+npm test                        # unit and API tests, no database needed
 npm run test:integration        # real databases: npm run setup first
 npm run build                   # page and server
 docker compose config --quiet   # validates docker-compose.yml
 ```
 
-The PostgreSQL integration tests create, seed and drop their own database, `qlens_integration_test`, so they never change your data. They include 127 attacks on the real API (writes hidden in CTEs and under `EXPLAIN`, server file access, MongoDB `$where`, `$out` and `$merge`, index-name injection, forged confirmation tokens) followed by a check that nothing changed. Two optional Playwright scripts drive the page: `e2e/ui_check.py` clicks every action, and `e2e/demo_workflow.py` runs the whole demonstration from schema to reset; both run only against a separate database, `qlens_e2e`, as their headers explain. [docs/TEST_REPORT.md](docs/TEST_REPORT.md) lists every check and its latest result.
+### Latest integration results
+
+Verified on Windows with Docker Desktop, PostgreSQL 17.12 and MongoDB 8.0.40 on December 30, 2026.
+
+| Suite | Passed | Failed | Skipped |
+| --- | ---: | ---: | ---: |
+| Server integration | 335 | 0 | 2 |
+| Dataset integration | 23 | 0 | 0 |
+| **Total** | **358** | **0** | **2** |
+
+Both production builds and Docker Compose configuration validation completed successfully. The scripts unit suite also passed all 26 tests.
+
+The integration setup uses isolated test databases named `qlens_integration_test` in both engines. The 129-test security suite covers cases including writes hidden in CTEs and under `EXPLAIN`, server file access, MongoDB `$where`, `$out` and `$merge`, index-name injection, and forged confirmation tokens. Regression coverage includes index ownership, stale index records, dataset reloads and bounded query results.
+
+Two optional Playwright scripts drive the page: `e2e/ui_check.py` checks interface actions, and `e2e/demo_workflow.py` runs the demonstration workflow. Both are intended for a separate database, `qlens_e2e`, as their headers explain. See [docs/TEST_REPORT.md](docs/TEST_REPORT.md) for test details.
 
 ## Known limitations
 
 - Single user, localhost only, no sign-in. The server refuses to listen on other addresses or answer other host names.
-- The MongoDB features have been tested with unit tests and validation tests, but not yet against a real MongoDB server.
 - Benchmarks measure warm-cache performance on one computer; they do not predict production behaviour under concurrent load.
 - The advisor considers one query at a time and suggests plain B-tree indexes only: no partial, expression or covering indexes.
 - Monitoring samples only while its page is open, and the application user sees only its own statements in `pg_stat_statements`.
 - A running query cannot be cancelled from the page; it ends at its time limit.
-- React components are tested through the browser check, not with component tests.
+- Browser checks supplement the automated unit and integration suites.
+- The workspace JavaScript bundle is relatively large; the production build reports a chunk-size warning.
 - Desktop layout; narrower than about 1000 px it gets cramped.
 
 ## Future improvements
 
-- Run the MongoDB workflow and its 84 integration tests against a real server in continuous integration.
+- Automate integration testing against both database engines with GitHub Actions.
+- Reduce the workspace bundle size through code splitting.
 - Recommend indexes across a workload, from `pg_stat_statements`, rather than one query at a time.
 - Partial, expression and covering index suggestions, with estimated size and write cost.
 - Cancel a running query from the page (`pg_cancel_backend`, `killOp`).
@@ -216,6 +242,8 @@ The PostgreSQL integration tests create, seed and drop their own database, `qlen
 - Cold-cache benchmarks in a disposable container.
 
 ## Troubleshooting
+
+**Data safety:** `npm run db:destroy` removes database data. Back up anything you need before using it.
 
 | Symptom | Fix |
 | --- | --- |
@@ -246,3 +274,7 @@ The init scripts in `database/*/init` run only when a data volume is empty. Afte
 | [TEST_REPORT.md](docs/TEST_REPORT.md) | Test commands, results and open verification |
 | [IMPLEMENTATION_REPORT.md](docs/IMPLEMENTATION_REPORT.md) | Final feature list, results and remaining blockers |
 | [BUILD_LOG.md](docs/BUILD_LOG.md) | What each phase built and how it was tested |
+
+## Author
+
+Kshetragna — [GitHub](https://github.com/kshetragna-p)
