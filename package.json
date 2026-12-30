@@ -1,0 +1,50 @@
+{
+  "name": "qlens",
+  "version": "0.2.1",
+  "private": true,
+  "description": "Database Performance & Query Optimization Platform for PostgreSQL and MongoDB",
+  "type": "module",
+  "engines": {
+    "node": "^22.13.0 || ^24.0.0 || >=26.0.0"
+  },
+  "workspaces": [
+    "client",
+    "server",
+    "scripts"
+  ],
+  "scripts": {
+    "setup": "node scripts/setup.mjs && npm run db:up && npm run db:seed",
+    "start": "npm run dev",
+    "stop": "npm run db:down",
+    "db:up": "docker compose up -d --wait",
+    "db:seed": "npm run dataset --workspace scripts seed",
+    "db:reset": "npm run dataset --workspace scripts reset",
+    "db:inspect": "npm run dataset --workspace scripts inspect",
+    "db:down": "docker compose down",
+    "db:restart": "docker compose restart",
+    "db:destroy": "docker compose down --volumes",
+    "db:logs": "docker compose logs -f",
+    "dev": "concurrently --names server,client --prefix-colors blue,green \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:server": "npm run dev --workspace server",
+    "dev:client": "npm run dev --workspace client",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces && tsc --noEmit -p database",
+    "lint": "eslint .",
+    "test": "npm run test --workspaces",
+    "test:integration": "npm run test:integration --workspace server --workspace scripts",
+    "check:health": "node scripts/check-health.mjs",
+    "lab:reset": "node scripts/reset-lab.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "concurrently": "10.1.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0"
+  },
+  "overrides": {
+    "dompurify": "3.5.2"
+  }
+}

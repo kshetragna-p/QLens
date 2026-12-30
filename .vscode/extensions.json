@@ -1,0 +1,3 @@
+{
+  "recommendations": ["dbaeumer.vscode-eslint", "vitest.explorer", "ms-azuretools.vscode-docker", "bradlc.vscode-tailwindcss"]
+}

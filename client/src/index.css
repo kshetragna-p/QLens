@@ -1,0 +1,294 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'Cascadia Mono', Consolas, monospace;
+
+  /* Surfaces, darkest to lightest. QLens has one theme: a dark one. */
+  --color-page: #121418;
+  --color-panel: #181b20;
+  --color-field: #1d2026;
+  --color-raised: #252930;
+  --color-line: #2d323b;
+  --color-line-strong: #3c424d;
+
+  --color-ink: #e4e7ec;
+  --color-muted: #9ba3af;
+  --color-faint: #747c88;
+
+  /* Muted blue accent. brand is for text and outlines, brand-fill for filled buttons. */
+  --color-brand: #7ea6dc;
+  --color-brand-fill: #2f5a8f;
+
+  /* Diagnostic states. Never the only signal: each comes with a word or an icon. */
+  --color-up: #5bbd8a;
+  --color-warn: #ddb04f;
+  --color-down: #ea7a73;
+
+  /* Charts and plan categories, checked with a colour-vision validator against --color-field
+     (#1d2026). Blue and orange pass every pair test; aqua joins them for plan categories. */
+  --color-series-1: #338ced;
+  --color-series-2: #e76624;
+  --color-series-3: #00a888;
+  --color-context: #5d6b84;
+  --color-grid: #2a2f37;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    /* A compact base size, as developer tools use. Everything in rem scales with it. */
+    font-size: 14px;
+  }
+
+  body {
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: 'cv11', 'ss01';
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-brand) 35%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  /* Thin scrollbars that match the surfaces. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong) transparent;
+  }
+}
+
+@layer components {
+  .button,
+  .button-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: 1.875rem;
+    cursor: pointer;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 4px;
+    padding: 0 0.625rem;
+    font-weight: 500;
+    color: var(--color-ink);
+    background: var(--color-field);
+    white-space: nowrap;
+  }
+
+  .button:hover:not(:disabled) {
+    background: var(--color-raised);
+  }
+
+  .button-primary {
+    border-color: var(--color-brand-fill);
+    background: var(--color-brand-fill);
+    color: #f3f6fa;
+  }
+
+  .button-primary:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--color-brand-fill) 85%, white);
+  }
+
+  .button:disabled,
+  .button-primary:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  .button-primary[aria-busy='true'] {
+    cursor: progress;
+  }
+
+  /* Square buttons that show only an icon. They always carry an aria-label and a tooltip. */
+  .icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    flex: none;
+    cursor: pointer;
+    border-radius: 4px;
+    color: var(--color-muted);
+  }
+
+  .icon-button:hover:not(:disabled) {
+    background: var(--color-raised);
+    color: var(--color-ink);
+  }
+
+  .icon-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  .link {
+    cursor: pointer;
+    color: var(--color-brand);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--color-brand) 45%, transparent);
+    text-underline-offset: 3px;
+  }
+
+  .link:hover {
+    text-decoration-color: var(--color-brand);
+  }
+
+  .field {
+    min-width: 0;
+    max-width: 100%;
+    height: 1.875rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 4px;
+    background: var(--color-field);
+    padding: 0 0.5rem;
+    color: var(--color-ink);
+  }
+
+  textarea.field {
+    height: auto;
+    padding: 0.375rem 0.5rem;
+  }
+
+  /* A small uppercase-free label above a group of values. */
+  .eyebrow {
+    font-size: 0.857rem;
+    color: var(--color-muted);
+  }
+
+  kbd {
+    border: 1px solid var(--color-line-strong);
+    border-bottom-width: 2px;
+    border-radius: 3px;
+    padding: 0 0.3rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--color-ink);
+    background: var(--color-field);
+  }
+
+  /* Resize handles between panels: a hairline that thickens on hover and focus. */
+  .resize-handle {
+    position: relative;
+    flex: none;
+    background: var(--color-line);
+    outline: none;
+  }
+
+  .resize-handle[aria-orientation='vertical'] {
+    width: 1px;
+  }
+
+  .resize-handle[aria-orientation='horizontal'] {
+    height: 1px;
+  }
+
+  .resize-handle::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+  }
+
+  .resize-handle:hover,
+  .resize-handle:focus-visible,
+  .resize-handle[data-separator='hover'],
+  .resize-handle[data-separator='active'] {
+    background: var(--color-brand);
+  }
+
+  /* A 1 px line alone is too thin to notice as keyboard focus. */
+  .resize-handle:focus-visible {
+    box-shadow: 0 0 0 1px var(--color-brand);
+  }
+}
+
+/* React Flow draws with its own variables. These map them onto the QLens theme, so the
+   plan matches the rest of QLens. */
+@layer components {
+  .react-flow {
+    --xy-background-color: var(--color-page);
+    --xy-background-pattern-dots-color: var(--color-line);
+    --xy-edge-stroke: var(--color-muted);
+    --xy-edge-label-background-color: var(--color-page);
+    --xy-edge-label-color: var(--color-muted);
+    --xy-controls-button-background-color: var(--color-field);
+    --xy-controls-button-background-color-hover: var(--color-raised);
+    --xy-controls-button-color: var(--color-ink);
+    --xy-controls-button-color-hover: var(--color-brand);
+    --xy-controls-button-border-color: var(--color-line);
+    --xy-controls-box-shadow: none;
+    --xy-minimap-background-color: var(--color-field);
+    --xy-minimap-mask-background-color: color-mix(in srgb, var(--color-page) 70%, transparent);
+    --xy-minimap-mask-stroke-color: var(--color-brand);
+    --xy-attribution-background-color: transparent;
+  }
+
+  .react-flow__controls {
+    border: 1px solid var(--color-line);
+  }
+
+  .react-flow__edge-textbg {
+    fill: var(--color-page);
+  }
+
+  .plan-node {
+    border-color: var(--color-line);
+  }
+
+  .plan-node[data-warning] {
+    border-color: var(--color-warn);
+    border-width: 2px;
+  }
+
+  .plan-node[data-selected] {
+    border-color: var(--color-brand);
+    box-shadow: 0 0 0 2px var(--color-brand);
+  }
+
+  /* Edges attach here, but there is nothing to connect by hand. */
+  .plan-handle {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .react-flow__node:focus-visible {
+    outline: none;
+  }
+
+  .react-flow__node:focus-visible .plan-node {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 3px;
+  }
+}
+
+/* Recharts: the focus ring belongs to the chart's own wrapper, not each SVG layer. */
+@layer components {
+  .recharts-wrapper svg:focus,
+  .recharts-surface:focus {
+    outline: none;
+  }
+
+  /* Recharts makes a chart focusable, so arrow keys move its tooltip. Show where focus is. */
+  .recharts-wrapper:has(:focus-visible) {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "source": "constructed",
+  "basedOn": "MongoDB 8.0 explain output format, as documented at mongodb.com/docs/manual/reference/explain-results",
+  "description": "queryPlanner verbosity only: the plan without running it",
+  "mode": "estimated",
+  "plan": {
+    "explainVersion": "1",
+    "queryPlanner": {
+      "namespace": "qlens.orders",
+      "parsedQuery": {
+        "status": {
+          "$eq": "pending"
+        }
+      },
+      "indexFilterSet": false,
+      "winningPlan": {
+        "isCached": false,
+        "stage": "PROJECTION_SIMPLE",
+        "transformBy": {
+          "customerId": 1,
+          "totalCents": 1
+        },
+        "inputStage": {
+          "stage": "COLLSCAN",
+          "filter": {
+            "status": {
+              "$eq": "pending"
+            }
+          },
+          "direction": "forward"
+        }
+      },
+      "rejectedPlans": []
+    },
+    "command": {
+      "find": "orders",
+      "filter": {
+        "status": "pending"
+      },
+      "$db": "qlens"
+    },
+    "serverInfo": {
+      "host": "qlens-mongodb",
+      "port": 27017,
+      "version": "8.0.40"
+    },
+    "ok": 1
+  }
+}

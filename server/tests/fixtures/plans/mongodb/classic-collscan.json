@@ -1,0 +1,104 @@
+{
+  "source": "constructed",
+  "basedOn": "MongoDB 8.0 explain output format, as documented at mongodb.com/docs/manual/reference/explain-results",
+  "description": "find with a filter on an unindexed field (classic engine)",
+  "mode": "actual",
+  "plan": {
+    "explainVersion": "1",
+    "queryPlanner": {
+      "namespace": "qlens.orders",
+      "parsedQuery": {
+        "customerId": {
+          "$eq": 42
+        }
+      },
+      "indexFilterSet": false,
+      "queryHash": "4C1B7E05",
+      "planCacheKey": "9E2F6B21",
+      "optimizationTimeMillis": 0,
+      "maxIndexedOrSolutionsReached": false,
+      "maxIndexedAndSolutionsReached": false,
+      "maxScansToExplodeReached": false,
+      "prunedSimilarIndexes": false,
+      "winningPlan": {
+        "isCached": false,
+        "stage": "PROJECTION_DEFAULT",
+        "transformBy": {
+          "items": 0,
+          "payments": 0
+        },
+        "inputStage": {
+          "stage": "COLLSCAN",
+          "filter": {
+            "customerId": {
+              "$eq": 42
+            }
+          },
+          "direction": "forward"
+        }
+      },
+      "rejectedPlans": []
+    },
+    "executionStats": {
+      "executionSuccess": true,
+      "nReturned": 30,
+      "executionTimeMillis": 6,
+      "totalKeysExamined": 0,
+      "totalDocsExamined": 10000,
+      "executionStages": {
+        "isCached": false,
+        "stage": "PROJECTION_DEFAULT",
+        "nReturned": 30,
+        "executionTimeMillisEstimate": 5,
+        "works": 10001,
+        "advanced": 30,
+        "needTime": 9970,
+        "needYield": 0,
+        "saveState": 1,
+        "restoreState": 1,
+        "isEOF": 1,
+        "transformBy": {
+          "items": 0,
+          "payments": 0
+        },
+        "inputStage": {
+          "stage": "COLLSCAN",
+          "filter": {
+            "customerId": {
+              "$eq": 42
+            }
+          },
+          "nReturned": 30,
+          "executionTimeMillisEstimate": 5,
+          "works": 10001,
+          "advanced": 30,
+          "needTime": 9970,
+          "needYield": 0,
+          "saveState": 1,
+          "restoreState": 1,
+          "isEOF": 1,
+          "direction": "forward",
+          "docsExamined": 10000
+        }
+      }
+    },
+    "command": {
+      "find": "orders",
+      "filter": {
+        "customerId": 42
+      },
+      "projection": {
+        "items": 0,
+        "payments": 0
+      },
+      "maxTimeMS": 10000,
+      "$db": "qlens"
+    },
+    "serverInfo": {
+      "host": "qlens-mongodb",
+      "port": 27017,
+      "version": "8.0.40"
+    },
+    "ok": 1
+  }
+}

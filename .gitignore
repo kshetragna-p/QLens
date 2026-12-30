@@ -1,0 +1,25 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.vite/
+
+# Local configuration: holds passwords. Copy .env.example instead.
+.env
+.env.*
+!.env.example
+
+# Logs and test output
+*.log
+e2e/screenshots/
+test-results/
+playwright-report/
+__pycache__/
+
+# Editors and operating systems
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db

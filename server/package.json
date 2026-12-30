@@ -1,0 +1,33 @@
+{
+  "name": "@qlens/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --project unit",
+    "test:integration": "vitest run --project integration --no-file-parallelism"
+  },
+  "dependencies": {
+    "express": "5.3.0",
+    "libpg-query": "17.8.3",
+    "mongodb": "7.10.1",
+    "pg": "8.23.1",
+    "zod": "4.6.7",
+    "pg-cursor": "2.22.1"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "@types/node": "22.20.8",
+    "@types/pg": "8.23.1",
+    "@types/supertest": "7.2.1",
+    "supertest": "7.3.2",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2",
+    "@types/pg-cursor": "2.7.2"
+  }
+}

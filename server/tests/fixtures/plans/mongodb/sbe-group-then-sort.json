@@ -1,0 +1,183 @@
+{
+  "source": "constructed",
+  "basedOn": "MongoDB 8.0 explain output format, as documented at mongodb.com/docs/manual/reference/explain-results",
+  "description": "aggregate: $match and $group run in the slot-based engine, $sort in the aggregation framework",
+  "mode": "actual",
+  "plan": {
+    "explainVersion": "2",
+    "stages": [
+      {
+        "$cursor": {
+          "queryPlanner": {
+            "namespace": "qlens.orders",
+            "parsedQuery": {
+              "status": {
+                "$eq": "delivered"
+              }
+            },
+            "indexFilterSet": false,
+            "optimizationTimeMillis": 0,
+            "winningPlan": {
+              "isCached": false,
+              "queryPlan": {
+                "stage": "GROUP",
+                "planNodeId": 2,
+                "inputStage": {
+                  "stage": "COLLSCAN",
+                  "planNodeId": 1,
+                  "filter": {
+                    "status": {
+                      "$eq": "delivered"
+                    }
+                  },
+                  "direction": "forward"
+                }
+              },
+              "slotBasedPlan": {
+                "slots": "$$RESULT=s10 env: { s1 = Nothing (SEARCH_META), s3 = 1734870000 (NOW) }",
+                "stages": "[2] project [s10 = newObj(\"_id\", s8, \"orders\", s9)]\n[2] group [s8] [s9 = sum(1)] spillSlots[s7] mergingExprs[sum(s7)]\n[2] project [s8 = getField(s5, \"shipTo\")]\n[1] filter {traverseF(s6, lambda(l1.0) { ((l1.0 == \"delivered\") ?: false) }, false)}\n[1] scan s5 s4 none none none none none none lowPriority [s6 = status] @\"8c3f\" true false"
+              }
+            },
+            "rejectedPlans": []
+          },
+          "executionStats": {
+            "executionSuccess": true,
+            "nReturned": 22,
+            "executionTimeMillis": 17,
+            "totalKeysExamined": 0,
+            "totalDocsExamined": 10000,
+            "executionStages": {
+              "stage": "project",
+              "planNodeId": 2,
+              "nReturned": 22,
+              "executionTimeMillisEstimate": 16,
+              "opens": 1,
+              "closes": 1,
+              "saveState": 0,
+              "restoreState": 0,
+              "isEOF": 1,
+              "projections": {
+                "10": "newObj(\"_id\", s8, \"orders\", s9) "
+              },
+              "inputStage": {
+                "stage": "group",
+                "planNodeId": 2,
+                "nReturned": 22,
+                "executionTimeMillisEstimate": 16,
+                "opens": 1,
+                "closes": 1,
+                "saveState": 0,
+                "restoreState": 0,
+                "isEOF": 1,
+                "groupBySlots": [
+                  8
+                ],
+                "expressions": {
+                  "9": "sum(1) "
+                },
+                "mergingExprs": {
+                  "7": "sum(s7) "
+                },
+                "usedDisk": false,
+                "spills": 0,
+                "spilledBytes": 0,
+                "spilledRecords": 0,
+                "spilledDataStorageSize": 0,
+                "inputStage": {
+                  "stage": "project",
+                  "planNodeId": 2,
+                  "nReturned": 9043,
+                  "executionTimeMillisEstimate": 14,
+                  "opens": 1,
+                  "closes": 1,
+                  "isEOF": 1,
+                  "projections": {
+                    "8": "getField(s5, \"shipTo\") "
+                  },
+                  "inputStage": {
+                    "stage": "filter",
+                    "planNodeId": 1,
+                    "nReturned": 9043,
+                    "executionTimeMillisEstimate": 14,
+                    "opens": 1,
+                    "closes": 1,
+                    "isEOF": 1,
+                    "numTested": 10000,
+                    "filter": "traverseF(s6, lambda(l1.0) { ((l1.0 == \"delivered\") ?: false) }, false) ",
+                    "inputStage": {
+                      "stage": "scan",
+                      "planNodeId": 1,
+                      "nReturned": 10000,
+                      "executionTimeMillisEstimate": 12,
+                      "opens": 1,
+                      "closes": 1,
+                      "saveState": 0,
+                      "restoreState": 0,
+                      "isEOF": 1,
+                      "numReads": 10000,
+                      "recordSlot": 5,
+                      "recordIdSlot": 4,
+                      "fields": [
+                        "status"
+                      ],
+                      "outputSlots": [
+                        6
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "nReturned": 22,
+        "executionTimeMillisEstimate": 17
+      },
+      {
+        "$sort": {
+          "sortKey": {
+            "orders": -1
+          }
+        },
+        "totalDataSizeSortedBytesEstimate": 5632,
+        "usedDisk": false,
+        "spills": 0,
+        "spilledDataStorageSize": 0,
+        "nReturned": 22,
+        "executionTimeMillisEstimate": 17
+      }
+    ],
+    "queryShapeHash": "1A6F0C28",
+    "serverInfo": {
+      "host": "qlens-mongodb",
+      "port": 27017,
+      "version": "8.0.40"
+    },
+    "command": {
+      "aggregate": "orders",
+      "pipeline": [
+        {
+          "$match": {
+            "status": "delivered"
+          }
+        },
+        {
+          "$group": {
+            "_id": "$shipTo.city",
+            "orders": {
+              "$sum": 1
+            }
+          }
+        },
+        {
+          "$sort": {
+            "orders": -1
+          }
+        }
+      ],
+      "cursor": {},
+      "$db": "qlens"
+    },
+    "ok": 1
+  }
+}

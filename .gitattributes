@@ -1,0 +1,2 @@
+# Database init scripts run inside Linux containers, so keep LF endings even on Windows.
+* text=auto eol=lf

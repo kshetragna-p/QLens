@@ -1,0 +1,186 @@
+{
+  "source": "constructed",
+  "basedOn": "MongoDB 8.0 explain output format, as documented at mongodb.com/docs/manual/reference/explain-results",
+  "description": "$or over two indexes, where one branch examines far more than it returns (classic engine)",
+  "mode": "actual",
+  "plan": {
+    "explainVersion": "1",
+    "queryPlanner": {
+      "namespace": "qlens.orders",
+      "parsedQuery": {
+        "$or": [
+          {
+            "customerId": {
+              "$eq": 7
+            }
+          },
+          {
+            "totalCents": {
+              "$gt": 900000
+            }
+          }
+        ]
+      },
+      "winningPlan": {
+        "isCached": false,
+        "stage": "SUBPLAN",
+        "inputStage": {
+          "stage": "FETCH",
+          "filter": {
+            "status": {
+              "$eq": "returned"
+            }
+          },
+          "inputStage": {
+            "stage": "OR",
+            "inputStages": [
+              {
+                "stage": "IXSCAN",
+                "keyPattern": {
+                  "customerId": 1
+                },
+                "indexName": "customerId_1",
+                "isMultiKey": false,
+                "direction": "forward",
+                "indexBounds": {
+                  "customerId": [
+                    "[7, 7]"
+                  ]
+                }
+              },
+              {
+                "stage": "IXSCAN",
+                "keyPattern": {
+                  "totalCents": 1
+                },
+                "indexName": "totalCents_1",
+                "isMultiKey": false,
+                "direction": "forward",
+                "indexBounds": {
+                  "totalCents": [
+                    "(900000, inf.0]"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "rejectedPlans": []
+    },
+    "executionStats": {
+      "executionSuccess": true,
+      "nReturned": 3,
+      "executionTimeMillis": 4,
+      "totalKeysExamined": 1630,
+      "totalDocsExamined": 1630,
+      "executionStages": {
+        "stage": "SUBPLAN",
+        "nReturned": 3,
+        "executionTimeMillisEstimate": 3,
+        "works": 1632,
+        "advanced": 3,
+        "needTime": 1628,
+        "isEOF": 1,
+        "inputStage": {
+          "stage": "FETCH",
+          "filter": {
+            "status": {
+              "$eq": "returned"
+            }
+          },
+          "nReturned": 3,
+          "executionTimeMillisEstimate": 3,
+          "works": 1632,
+          "advanced": 3,
+          "needTime": 1628,
+          "isEOF": 1,
+          "docsExamined": 1630,
+          "alreadyHasObj": 0,
+          "inputStage": {
+            "stage": "OR",
+            "nReturned": 1630,
+            "executionTimeMillisEstimate": 1,
+            "works": 1632,
+            "advanced": 1630,
+            "needTime": 1,
+            "isEOF": 1,
+            "dupsTested": 1630,
+            "dupsDropped": 0,
+            "inputStages": [
+              {
+                "stage": "IXSCAN",
+                "nReturned": 118,
+                "executionTimeMillisEstimate": 0,
+                "works": 119,
+                "advanced": 118,
+                "isEOF": 1,
+                "keyPattern": {
+                  "customerId": 1
+                },
+                "indexName": "customerId_1",
+                "isMultiKey": false,
+                "direction": "forward",
+                "indexBounds": {
+                  "customerId": [
+                    "[7, 7]"
+                  ]
+                },
+                "keysExamined": 118,
+                "seeks": 1,
+                "dupsTested": 0,
+                "dupsDropped": 0
+              },
+              {
+                "stage": "IXSCAN",
+                "nReturned": 1512,
+                "executionTimeMillisEstimate": 1,
+                "works": 1513,
+                "advanced": 1512,
+                "isEOF": 1,
+                "keyPattern": {
+                  "totalCents": 1
+                },
+                "indexName": "totalCents_1",
+                "isMultiKey": false,
+                "direction": "forward",
+                "indexBounds": {
+                  "totalCents": [
+                    "(900000, inf.0]"
+                  ]
+                },
+                "keysExamined": 1512,
+                "seeks": 1,
+                "dupsTested": 0,
+                "dupsDropped": 0
+              }
+            ]
+          }
+        }
+      }
+    },
+    "command": {
+      "find": "orders",
+      "filter": {
+        "$or": [
+          {
+            "customerId": 7
+          },
+          {
+            "totalCents": {
+              "$gt": 900000
+            }
+          }
+        ],
+        "status": "returned"
+      },
+      "$db": "qlens"
+    },
+    "serverInfo": {
+      "host": "qlens-mongodb",
+      "port": 27017,
+      "version": "8.0.40"
+    },
+    "ok": 1
+  }
+}

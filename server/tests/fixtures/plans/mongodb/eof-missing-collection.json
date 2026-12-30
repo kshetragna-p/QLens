@@ -1,0 +1,40 @@
+{
+  "source": "constructed",
+  "basedOn": "MongoDB 8.0 explain output format, as documented at mongodb.com/docs/manual/reference/explain-results",
+  "description": "A collection that does not exist: MongoDB plans an empty result",
+  "mode": "actual",
+  "plan": {
+    "explainVersion": "1",
+    "queryPlanner": {
+      "namespace": "qlens.ordrs",
+      "parsedQuery": {},
+      "winningPlan": {
+        "stage": "EOF",
+        "type": "nonExistentNamespace"
+      },
+      "rejectedPlans": []
+    },
+    "executionStats": {
+      "executionSuccess": true,
+      "nReturned": 0,
+      "executionTimeMillis": 0,
+      "totalKeysExamined": 0,
+      "totalDocsExamined": 0,
+      "executionStages": {
+        "stage": "EOF",
+        "nReturned": 0,
+        "executionTimeMillisEstimate": 0,
+        "works": 1,
+        "advanced": 0,
+        "isEOF": 1,
+        "type": "nonExistentNamespace"
+      }
+    },
+    "serverInfo": {
+      "host": "qlens-mongodb",
+      "port": 27017,
+      "version": "8.0.40"
+    },
+    "ok": 1
+  }
+}

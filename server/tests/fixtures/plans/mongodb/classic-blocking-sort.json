@@ -1,0 +1,189 @@
+{
+  "source": "constructed",
+  "basedOn": "MongoDB 8.0 explain output format, as documented at mongodb.com/docs/manual/reference/explain-results",
+  "description": "find with sort, where the only index covers the filter but not the sort (classic engine)",
+  "mode": "actual",
+  "plan": {
+    "explainVersion": "1",
+    "queryPlanner": {
+      "namespace": "qlens.orders",
+      "parsedQuery": {
+        "customerId": {
+          "$eq": 1
+        }
+      },
+      "indexFilterSet": false,
+      "winningPlan": {
+        "isCached": false,
+        "stage": "PROJECTION_SIMPLE",
+        "transformBy": {
+          "status": 1,
+          "totalCents": 1,
+          "orderedAt": 1
+        },
+        "inputStage": {
+          "stage": "SORT",
+          "sortPattern": {
+            "orderedAt": -1
+          },
+          "memLimit": 104857600,
+          "limitAmount": 10,
+          "type": "simple",
+          "inputStage": {
+            "stage": "FETCH",
+            "inputStage": {
+              "stage": "IXSCAN",
+              "keyPattern": {
+                "customerId": 1
+              },
+              "indexName": "customerId_1",
+              "isMultiKey": false,
+              "multiKeyPaths": {
+                "customerId": []
+              },
+              "isUnique": false,
+              "isSparse": false,
+              "isPartial": false,
+              "indexVersion": 2,
+              "direction": "forward",
+              "indexBounds": {
+                "customerId": [
+                  "[1, 1]"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "rejectedPlans": [
+        {
+          "stage": "PROJECTION_SIMPLE",
+          "inputStage": {
+            "stage": "SORT",
+            "inputStage": {
+              "stage": "COLLSCAN",
+              "filter": {
+                "customerId": {
+                  "$eq": 1
+                }
+              },
+              "direction": "forward"
+            }
+          }
+        }
+      ]
+    },
+    "executionStats": {
+      "executionSuccess": true,
+      "nReturned": 10,
+      "executionTimeMillis": 2,
+      "totalKeysExamined": 289,
+      "totalDocsExamined": 289,
+      "executionStages": {
+        "isCached": false,
+        "stage": "PROJECTION_SIMPLE",
+        "nReturned": 10,
+        "executionTimeMillisEstimate": 1,
+        "works": 301,
+        "advanced": 10,
+        "needTime": 290,
+        "needYield": 0,
+        "saveState": 0,
+        "restoreState": 0,
+        "isEOF": 1,
+        "transformBy": {
+          "status": 1,
+          "totalCents": 1,
+          "orderedAt": 1
+        },
+        "inputStage": {
+          "stage": "SORT",
+          "nReturned": 10,
+          "executionTimeMillisEstimate": 1,
+          "works": 301,
+          "advanced": 10,
+          "needTime": 290,
+          "needYield": 0,
+          "saveState": 0,
+          "restoreState": 0,
+          "isEOF": 1,
+          "sortPattern": {
+            "orderedAt": -1
+          },
+          "memLimit": 104857600,
+          "limitAmount": 10,
+          "type": "simple",
+          "totalDataSizeSorted": 187850,
+          "usedDisk": false,
+          "spills": 0,
+          "spilledDataStorageSize": 0,
+          "inputStage": {
+            "stage": "FETCH",
+            "nReturned": 289,
+            "executionTimeMillisEstimate": 1,
+            "works": 290,
+            "advanced": 289,
+            "needTime": 0,
+            "needYield": 0,
+            "saveState": 0,
+            "restoreState": 0,
+            "isEOF": 1,
+            "docsExamined": 289,
+            "alreadyHasObj": 0,
+            "inputStage": {
+              "stage": "IXSCAN",
+              "nReturned": 289,
+              "executionTimeMillisEstimate": 0,
+              "works": 290,
+              "advanced": 289,
+              "needTime": 0,
+              "needYield": 0,
+              "saveState": 0,
+              "restoreState": 0,
+              "isEOF": 1,
+              "keyPattern": {
+                "customerId": 1
+              },
+              "indexName": "customerId_1",
+              "isMultiKey": false,
+              "multiKeyPaths": {
+                "customerId": []
+              },
+              "isUnique": false,
+              "isSparse": false,
+              "isPartial": false,
+              "indexVersion": 2,
+              "direction": "forward",
+              "indexBounds": {
+                "customerId": [
+                  "[1, 1]"
+                ]
+              },
+              "keysExamined": 289,
+              "seeks": 1,
+              "dupsTested": 0,
+              "dupsDropped": 0
+            }
+          }
+        }
+      }
+    },
+    "command": {
+      "find": "orders",
+      "filter": {
+        "customerId": 1
+      },
+      "sort": {
+        "orderedAt": -1
+      },
+      "limit": 10,
+      "$db": "qlens"
+    },
+    "serverInfo": {
+      "host": "qlens-mongodb",
+      "port": 27017,
+      "version": "8.0.40"
+    },
+    "ok": 1
+  }
+}

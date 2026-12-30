@@ -1,0 +1,87 @@
+{
+  "dataset": "large",
+  "description": "Parallel sequential scan that keeps very few rows",
+  "analyze": true,
+  "sql": "SELECT id, status, total_cents, ordered_at FROM orders WHERE customer_id = 42",
+  "mode": "actual",
+  "postgresVersion": "16.15",
+  "plan": [
+    {
+      "Plan": {
+        "Node Type": "Gather",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Startup Cost": 1000,
+        "Total Cost": 8029.17,
+        "Plan Rows": 10,
+        "Plan Width": 25,
+        "Actual Startup Time": 0.227,
+        "Actual Total Time": 15.306,
+        "Actual Rows": 156,
+        "Actual Loops": 1,
+        "Workers Planned": 2,
+        "Workers Launched": 2,
+        "Single Copy": false,
+        "Shared Hit Blocks": 4250,
+        "Shared Read Blocks": 174,
+        "Shared Dirtied Blocks": 0,
+        "Shared Written Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Local Read Blocks": 0,
+        "Local Dirtied Blocks": 0,
+        "Local Written Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0,
+        "Plans": [
+          {
+            "Node Type": "Seq Scan",
+            "Parent Relationship": "Outer",
+            "Parallel Aware": true,
+            "Async Capable": false,
+            "Relation Name": "orders",
+            "Alias": "orders",
+            "Startup Cost": 0,
+            "Total Cost": 7028.17,
+            "Plan Rows": 4,
+            "Plan Width": 25,
+            "Actual Startup Time": 0.122,
+            "Actual Total Time": 9.743,
+            "Actual Rows": 52,
+            "Actual Loops": 3,
+            "Filter": "(customer_id = 42)",
+            "Rows Removed by Filter": 166615,
+            "Shared Hit Blocks": 4250,
+            "Shared Read Blocks": 174,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "Workers": []
+          }
+        ]
+      },
+      "Settings": {
+        "search_path": "shop,public"
+      },
+      "Planning": {
+        "Shared Hit Blocks": 12,
+        "Shared Read Blocks": 0,
+        "Shared Dirtied Blocks": 0,
+        "Shared Written Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Local Read Blocks": 0,
+        "Local Dirtied Blocks": 0,
+        "Local Written Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      "Planning Time": 0.089,
+      "Triggers": [],
+      "Execution Time": 15.348
+    }
+  ]
+}

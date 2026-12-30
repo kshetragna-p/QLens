@@ -1,0 +1,98 @@
+{
+  "source": "constructed",
+  "basedOn": "MongoDB 8.0 explain output format, as documented at mongodb.com/docs/manual/reference/explain-results",
+  "description": "aggregate: $lookup left in the aggregation framework, scanning the joined collection for every input document",
+  "mode": "actual",
+  "plan": {
+    "explainVersion": "1",
+    "stages": [
+      {
+        "$cursor": {
+          "queryPlanner": {
+            "namespace": "qlens.orders",
+            "parsedQuery": {
+              "customerId": {
+                "$eq": 42
+              }
+            },
+            "winningPlan": {
+              "stage": "COLLSCAN",
+              "filter": {
+                "customerId": {
+                  "$eq": 42
+                }
+              },
+              "direction": "forward"
+            },
+            "rejectedPlans": []
+          },
+          "executionStats": {
+            "executionSuccess": true,
+            "nReturned": 30,
+            "executionTimeMillis": 38,
+            "totalKeysExamined": 0,
+            "totalDocsExamined": 10000,
+            "executionStages": {
+              "stage": "COLLSCAN",
+              "filter": {
+                "customerId": {
+                  "$eq": 42
+                }
+              },
+              "nReturned": 30,
+              "executionTimeMillisEstimate": 4,
+              "works": 10001,
+              "advanced": 30,
+              "needTime": 9970,
+              "isEOF": 1,
+              "direction": "forward",
+              "docsExamined": 10000
+            }
+          }
+        },
+        "nReturned": 30,
+        "executionTimeMillisEstimate": 4
+      },
+      {
+        "$lookup": {
+          "from": "payments_archive",
+          "as": "archived",
+          "localField": "_id",
+          "foreignField": "orderId"
+        },
+        "totalDocsExamined": 30000,
+        "totalKeysExamined": 0,
+        "collectionScans": 30,
+        "indexesUsed": [],
+        "nReturned": 30,
+        "executionTimeMillisEstimate": 37
+      }
+    ],
+    "serverInfo": {
+      "host": "qlens-mongodb",
+      "port": 27017,
+      "version": "8.0.40"
+    },
+    "command": {
+      "aggregate": "orders",
+      "pipeline": [
+        {
+          "$match": {
+            "customerId": 42
+          }
+        },
+        {
+          "$lookup": {
+            "from": "payments_archive",
+            "localField": "_id",
+            "foreignField": "orderId",
+            "as": "archived"
+          }
+        }
+      ],
+      "cursor": {},
+      "$db": "qlens"
+    },
+    "ok": 1
+  }
+}

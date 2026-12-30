@@ -1,0 +1,57 @@
+{
+  "dataset": "small",
+  "description": "Sequential scan that keeps very few rows",
+  "analyze": true,
+  "sql": "SELECT id, status, total_cents, ordered_at FROM orders WHERE customer_id = 42",
+  "mode": "actual",
+  "postgresVersion": "16.15",
+  "plan": [
+    {
+      "Plan": {
+        "Node Type": "Seq Scan",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Relation Name": "orders",
+        "Alias": "orders",
+        "Startup Cost": 0,
+        "Total Cost": 214,
+        "Plan Rows": 30,
+        "Plan Width": 25,
+        "Actual Startup Time": 0.01,
+        "Actual Total Time": 0.475,
+        "Actual Rows": 30,
+        "Actual Loops": 1,
+        "Filter": "(customer_id = 42)",
+        "Rows Removed by Filter": 9970,
+        "Shared Hit Blocks": 89,
+        "Shared Read Blocks": 0,
+        "Shared Dirtied Blocks": 0,
+        "Shared Written Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Local Read Blocks": 0,
+        "Local Dirtied Blocks": 0,
+        "Local Written Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      "Settings": {
+        "search_path": "shop,public"
+      },
+      "Planning": {
+        "Shared Hit Blocks": 72,
+        "Shared Read Blocks": 0,
+        "Shared Dirtied Blocks": 0,
+        "Shared Written Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Local Read Blocks": 0,
+        "Local Dirtied Blocks": 0,
+        "Local Written Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      "Planning Time": 0.306,
+      "Triggers": [],
+      "Execution Time": 0.513
+    }
+  ]
+}

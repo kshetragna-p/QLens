@@ -1,0 +1,38 @@
+{
+  "source": "constructed",
+  "basedOn": "MongoDB 8.0 explain output format, as documented at mongodb.com/docs/manual/reference/explain-results",
+  "description": "Missing fields and 64-bit numbers written as Extended JSON, as older or unusual output can contain",
+  "mode": "actual",
+  "plan": {
+    "queryPlanner": {
+      "winningPlan": {
+        "stage": "FETCH",
+        "inputStage": {
+          "stage": "IXSCAN",
+          "indexName": "orderedAt_1"
+        }
+      }
+    },
+    "executionStats": {
+      "nReturned": {
+        "$numberLong": "4416"
+      },
+      "totalDocsExamined": {
+        "$numberLong": "4416"
+      },
+      "executionStages": {
+        "stage": "FETCH",
+        "nReturned": {
+          "$numberLong": "4416"
+        },
+        "inputStage": {
+          "stage": "IXSCAN",
+          "indexName": "orderedAt_1",
+          "keysExamined": {
+            "$numberLong": "4416"
+          }
+        }
+      }
+    }
+  }
+}

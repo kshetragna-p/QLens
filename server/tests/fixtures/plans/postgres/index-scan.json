@@ -1,0 +1,90 @@
+{
+  "dataset": "small",
+  "description": "The same query once an index exists",
+  "analyze": true,
+  "setup": [
+    "CREATE INDEX fixture_customer_idx ON orders (customer_id)"
+  ],
+  "sql": "SELECT id, status, total_cents, ordered_at FROM orders WHERE customer_id = 42",
+  "mode": "actual",
+  "postgresVersion": "16.15",
+  "plan": [
+    {
+      "Plan": {
+        "Node Type": "Bitmap Heap Scan",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Relation Name": "orders",
+        "Alias": "orders",
+        "Startup Cost": 4.52,
+        "Total Cost": 66.73,
+        "Plan Rows": 30,
+        "Plan Width": 25,
+        "Actual Startup Time": 0.119,
+        "Actual Total Time": 0.149,
+        "Actual Rows": 30,
+        "Actual Loops": 1,
+        "Recheck Cond": "(customer_id = 42)",
+        "Rows Removed by Index Recheck": 0,
+        "Exact Heap Blocks": 26,
+        "Lossy Heap Blocks": 0,
+        "Shared Hit Blocks": 26,
+        "Shared Read Blocks": 2,
+        "Shared Dirtied Blocks": 0,
+        "Shared Written Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Local Read Blocks": 0,
+        "Local Dirtied Blocks": 0,
+        "Local Written Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0,
+        "Plans": [
+          {
+            "Node Type": "Bitmap Index Scan",
+            "Parent Relationship": "Outer",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Index Name": "fixture_customer_idx",
+            "Startup Cost": 0,
+            "Total Cost": 4.51,
+            "Plan Rows": 30,
+            "Plan Width": 0,
+            "Actual Startup Time": 0.014,
+            "Actual Total Time": 0.015,
+            "Actual Rows": 30,
+            "Actual Loops": 1,
+            "Index Cond": "(customer_id = 42)",
+            "Shared Hit Blocks": 0,
+            "Shared Read Blocks": 2,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0
+          }
+        ]
+      },
+      "Settings": {
+        "search_path": "shop,public"
+      },
+      "Planning": {
+        "Shared Hit Blocks": 8,
+        "Shared Read Blocks": 1,
+        "Shared Dirtied Blocks": 0,
+        "Shared Written Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Local Read Blocks": 0,
+        "Local Dirtied Blocks": 0,
+        "Local Written Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      "Planning Time": 0.157,
+      "Triggers": [],
+      "Execution Time": 0.175
+    }
+  ]
+}

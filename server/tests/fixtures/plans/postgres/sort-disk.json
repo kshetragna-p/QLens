@@ -1,0 +1,91 @@
+{
+  "dataset": "small",
+  "description": "A full sort that does not fit in a very small work_mem and spills to disk",
+  "analyze": true,
+  "setup": [
+    "SET LOCAL work_mem = '64kB'"
+  ],
+  "sql": "SELECT id, total_cents FROM orders ORDER BY total_cents DESC",
+  "mode": "actual",
+  "postgresVersion": "16.15",
+  "plan": [
+    {
+      "Plan": {
+        "Node Type": "Sort",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Startup Cost": 993.39,
+        "Total Cost": 1018.39,
+        "Plan Rows": 10000,
+        "Plan Width": 8,
+        "Actual Startup Time": 2.666,
+        "Actual Total Time": 3.253,
+        "Actual Rows": 10000,
+        "Actual Loops": 1,
+        "Sort Key": [
+          "total_cents DESC"
+        ],
+        "Sort Method": "external merge",
+        "Sort Space Used": 200,
+        "Sort Space Type": "Disk",
+        "Shared Hit Blocks": 89,
+        "Shared Read Blocks": 0,
+        "Shared Dirtied Blocks": 0,
+        "Shared Written Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Local Read Blocks": 0,
+        "Local Dirtied Blocks": 0,
+        "Local Written Blocks": 0,
+        "Temp Read Blocks": 48,
+        "Temp Written Blocks": 55,
+        "Plans": [
+          {
+            "Node Type": "Seq Scan",
+            "Parent Relationship": "Outer",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Relation Name": "orders",
+            "Alias": "orders",
+            "Startup Cost": 0,
+            "Total Cost": 189,
+            "Plan Rows": 10000,
+            "Plan Width": 8,
+            "Actual Startup Time": 0.002,
+            "Actual Total Time": 0.681,
+            "Actual Rows": 10000,
+            "Actual Loops": 1,
+            "Shared Hit Blocks": 89,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0
+          }
+        ]
+      },
+      "Settings": {
+        "search_path": "shop,public",
+        "work_mem": "64kB"
+      },
+      "Planning": {
+        "Shared Hit Blocks": 0,
+        "Shared Read Blocks": 0,
+        "Shared Dirtied Blocks": 0,
+        "Shared Written Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Local Read Blocks": 0,
+        "Local Dirtied Blocks": 0,
+        "Local Written Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      "Planning Time": 0.018,
+      "Triggers": [],
+      "Execution Time": 3.631
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+name: qlens
+
+services:
+  postgres:
+    image: postgres:17.12-bookworm
+    restart: unless-stopped
+    # pg_stat_statements must be loaded when the server starts. The Monitoring section shows
+    # its statement statistics, and says so when it is missing.
+    command: ["postgres", "-c", "shared_preload_libraries=pg_stat_statements", "-c", "pg_stat_statements.track=top", "-c", "pg_stat_statements.track_utility=off"]
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Copy .env.example to .env first}
+      POSTGRES_USER: ${POSTGRES_ADMIN_USER:?Copy .env.example to .env first}
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Copy .env.example to .env first}
+      # Read by database/postgres/init/01-create-app-role.sql
+      QLENS_APP_USER: ${POSTGRES_APP_USER:?Copy .env.example to .env first}
+      QLENS_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?Copy .env.example to .env first}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # -h 127.0.0.1 matters. During first-time setup the image runs a temporary server
+      # that only listens on a Unix socket, and a socket check would pass too early.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  mongodb:
+    image: mongo:8.0.40-noble
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_DATABASE: ${MONGO_DB:?Copy .env.example to .env first}
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ADMIN_USER:?Copy .env.example to .env first}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ADMIN_PASSWORD:?Copy .env.example to .env first}
+      # Read by database/mongodb/init/01-create-app-user.js
+      QLENS_APP_USER: ${MONGO_APP_USER:?Copy .env.example to .env first}
+      QLENS_APP_PASSWORD: ${MONGO_APP_PASSWORD:?Copy .env.example to .env first}
+    ports:
+      - "127.0.0.1:${MONGO_PORT:-27018}:27017"
+    volumes:
+      - mongodb_data:/data/db
+      - mongodb_config:/data/configdb
+      - ./database/mongodb/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Signs in as the app user, which is created by the last step of first-time setup,
+      # so the container cannot report healthy before that user exists.
+      test:
+        - CMD-SHELL
+        - >-
+          mongosh --quiet --host 127.0.0.1
+          --username "$$QLENS_APP_USER" --password "$$QLENS_APP_PASSWORD"
+          --authenticationDatabase "$$MONGO_INITDB_DATABASE" "$$MONGO_INITDB_DATABASE"
+          --eval "quit(db.runCommand({ ping: 1 }).ok ? 0 : 1)"
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 40s
+
+volumes:
+  postgres_data:
+  mongodb_data:
+  mongodb_config:
